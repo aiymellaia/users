@@ -1,0 +1,22 @@
+#version: "3.8"
+#services:
+#  postgres:
+#    image: postgres:15
+#    container_name: users-postgres
+#    restart: always
+#    environment:
+#      POSTGRES_USER: postgres
+#      POSTGRES_PASSWORD: postgres
+#      POSTGRES_DB: testdb
+#    ports:
+#      - "5433:5432"
+version: "3.1"
+services:
+  mongo:
+    image: mongo
+    container_name: users-mongo
+    restart: always
+    environment:
+      MONGO_INITDB_DATABASE: usersdb
+    ports:
+      - "27018:27017"
