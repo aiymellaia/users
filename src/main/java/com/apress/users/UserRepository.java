@@ -1,8 +1,10 @@
 package com.apress.users;
 
-import org.springframework.data.repository.CrudRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.repository.reactive.ReactiveCrudRepository;
+import reactor.core.publisher.Mono;
+import java.util.UUID;
 
-@Repository
-public interface UserRepository extends CrudRepository<User, String> {
+public interface UserRepository extends ReactiveCrudRepository<User, UUID> {
+    Mono<User> findByEmail(String email);
+    Mono<Void> deleteByEmail(String email);
 }

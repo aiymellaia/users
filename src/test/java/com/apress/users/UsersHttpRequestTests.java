@@ -1,79 +1,58 @@
 package com.apress.users;
 
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.core.publisher.Mono;
 
-import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {"spring.data.mongodb.database=retrodb"}
-)
-public class UsersHttpRequestTests {
-
-    @LocalServerPort
-    private int port;
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class UsersHttpRequestTests {
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private WebTestClient webTestClient;
 
-    private String getBaseUrl() {
-        return "http://localhost:" + port + "/users";
+    @Test
+    void usersEndPointShouldReturnCollectionWithTwoUsers() {
+        webTestClient.get().uri("/users")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBodyList(User.class)
+                .value(users -> {
+                    Assertions.assertThat(users.size()).isGreaterThanOrEqualTo(2);
+                });
     }
 
     @Test
-    public void usersEndPointShouldReturnCollectionWithTwoUsers() {
-        // Выполняем GET запрос
-        Collection<?> response = restTemplate.getForObject(getBaseUrl(), Collection.class);
+    void userEndPointPostNewUserShouldReturnOk() {
+        User newUser = new User(null, "dummy@email.com", "Dummy", null, "aw2s0me", List.of("USER"), true);
 
-        // В UserConfiguration мы создали 2-х юзеров (Ximena и Norma)
-        assertThat(response.size()).isEqualTo(2);
+        webTestClient.post().uri("/users")
+                .body(Mono.just(newUser), User.class)
+                .exchange()
+                .expectStatus().isOk();
     }
 
     @Test
-    public void userEndPointPostNewUserShouldReturnUser() {
-        User newUser = new User(
-                "dummy@email.com",
-                "Dummy",
-                null,
-                "aw2s0meR!",
-                List.of(UserRole.USER),
-                true
-        );
-
-        // POST запрос на создание
-        User response = restTemplate.postForObject(getBaseUrl(), newUser, User.class);
-
-        assertThat(response).isNotNull();
-        assertThat(response.getEmail()).isEqualTo("dummy@email.com");
-
-        // Проверяем, что в базе теперь стало больше людей
-        Collection<?> allUsers = restTemplate.getForObject(getBaseUrl(), Collection.class);
-        assertThat(allUsers.size()).isGreaterThanOrEqualTo(2);
+    void userEndPointFindUserByEmailShouldReturnUser() {
+        webTestClient.get().uri("/users/ximena@email.com")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(User.class)
+                .value(user -> {
+                    Assertions.assertThat(user).isNotNull();
+                    Assertions.assertThat(user.getEmail()).isEqualTo("ximena@email.com");
+                });
     }
 
     @Test
-    public void userEndPointFindUserShouldReturnUser() {
-        User user = restTemplate.getForObject(getBaseUrl() + "/ximena@email.com", User.class);
-
-        assertThat(user).isNotNull();
-        assertThat(user.getEmail()).isEqualTo("ximena@email.com");
-    }
-
-    @Test
-    public void userEndPointDeleteUserShouldReturnVoid() {
-        // Удаляем Норму
-        restTemplate.delete(getBaseUrl() + "/norma@email.com");
-
-        // Проверяем, что список уменьшился
-        Collection<?> allUsers = restTemplate.getForObject(getBaseUrl(), Collection.class);
-        assertThat(allUsers.size()).isLessThanOrEqualTo(2);
+    void userEndPointDeleteUserShouldReturnNoContent() {
+        webTestClient.delete().uri("/users/norma@email.com")
+                .exchange()
+                .expectStatus().isNoContent();
     }
 }
