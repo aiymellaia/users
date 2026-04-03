@@ -3,35 +3,43 @@ package com.apress.users;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.r2dbc.mapping.event.BeforeConvertCallback;
-import org.springframework.data.relational.core.sql.SqlIdentifier;
-import org.springframework.stereotype.Component;
-import reactor.core.publisher.Mono;
+import org.springframework.context.annotation.Profile;
 
-import java.time.Duration;
-import java.util.List;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 @Configuration
 public class UserConfiguration {
 
-    @Component
-    public static class GravatarUrlGeneratingCallback implements BeforeConvertCallback<User> {
-        @Override
-        public Mono<User> onBeforeConvert(User user, SqlIdentifier table) {
-            if (user.getId() == null && (user.getGravatarUrl() == null || user.getGravatarUrl().isEmpty())) {
-                return Mono.just(user.withGravatarUrl(UserGravatar.getGravatarUrlFromEmail(user.getEmail())));
-            }
-            return Mono.just(user);
-        }
-    }
-
     @Bean
+    @Profile("default") // Выполнится только если не выбран другой профиль (например, test)
     public CommandLineRunner init(UserRepository userRepository) {
         return args -> {
-            userRepository.saveAll(List.of(
-                    new User(null, "ximena@email.com", "Ximena", null, "aw2s0me", List.of("USER"), true),
-                    new User(null, "norma@email.com", "Norma", null, "aw2s0me", List.of("USER", "ADMIN"), true)
-            )).blockLast(Duration.ofSeconds(10));
+            // Создаем первого пользователя
+            User ximena = User.builder()
+                    .email("ximena@email.com")
+                    .name("Ximena")
+                    .gravatarUrl("https://www.gravatar.com/avatar/23bb62a7d0ca63c9a804908e57bf6bd4?d=wavatar")
+                    .password("aw2s0me")
+                    .userRole(new ArrayList<>(Arrays.asList(UserRole.USER)))
+                    .active(true)
+                    .build();
+
+            // Создаем второго пользователя
+            User norma = User.builder()
+                    .email("norma@email.com")
+                    .name("Norma")
+                    .gravatarUrl("https://www.gravatar.com/avatar/f07f7e553264c9710105edebe6c465e7?d=wavatar")
+                    .password("aw2s0me")
+                    .userRole(new ArrayList<>(Arrays.asList(UserRole.USER, UserRole.ADMIN)))
+                    .active(true)
+                    .build();
+
+            // Сохраняем в базу (в MVC это блокирующие вызовы)
+            userRepository.save(ximena);
+            userRepository.save(norma);
+
+            System.out.println("Sample users initialized in the database.");
         };
     }
 }

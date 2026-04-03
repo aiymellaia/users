@@ -1,39 +1,39 @@
 package com.apress.users;
 
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.Table;
+import lombok.*;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.UUID;
 
+@Entity
+@Table(name = "PEOPLE")
 @Data
-@Table("PEOPLE")
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
+@Builder(toBuilder = true) // Позволяет создавать билдер из существующего объекта
 public class User {
-        @Id
-        private UUID id;
 
-        @NotBlank(message = "Email cannot be empty")
+        @Id
+        @NotBlank(message = "Email can not be empty")
         private String email;
 
-        @NotBlank(message = "Name cannot be empty")
+        @NotBlank(message = "Name can not be empty")
         private String name;
 
         private String gravatarUrl;
 
-        @NotBlank(message = "Password cannot be empty")
+        @NotBlank(message = "Password can not be empty")
         private String password;
 
-        private Collection<String> userRole;
+        @ElementCollection(fetch = FetchType.EAGER)
+        @Enumerated(EnumType.STRING)
+        private Collection<UserRole> userRole = new ArrayList<>();
 
-        private boolean active;
+        private boolean active = false;
 
-        public User withGravatarUrl(String url) {
-                return new User(UUID.randomUUID(), this.email, this.name, url, this.password, this.userRole, this.active);
+        public void setUserRoleArr(UserRole... roles) {
+                this.userRole = new ArrayList<>(java.util.Arrays.asList(roles));
         }
 }

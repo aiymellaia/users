@@ -1,13 +1,13 @@
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
-DROP TABLE IF EXISTS PEOPLE CASCADE;
-
-CREATE TABLE PEOPLE (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    email VARCHAR(255) NOT NULL,
-    active BOOLEAN NOT NULL,
-    gravatar_url VARCHAR(255),
-    name VARCHAR(255),
-    password VARCHAR(255),
-    user_role VARCHAR(100)[]
-);
+--CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+--
+--DROP TABLE IF EXISTS PEOPLE CASCADE;
+--
+--CREATE TABLE PEOPLE (
+--    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+--    email VARCHAR(255) NOT NULL,
+--    active BOOLEAN NOT NULL,
+--    gravatar_url VARCHAR(255),
+--    name VARCHAR(255),
+--    password VARCHAR(255),
+--    user_role VARCHAR(100)[]
+--);
